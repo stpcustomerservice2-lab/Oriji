@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>MarketKu Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {margin:0;font-family:Arial;background:#f5f5f5;}
+.header {
+  background:#ee4d2d;color:white;padding:15px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.search {width:50%;padding:8px;border:none;border-radius:5px;}
+
+.container {padding:20px;}
+
+.products {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:15px;
+}
+
+.card {
+  background:white;padding:10px;border-radius:10px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.card img {width:100%;border-radius:10px;}
+.price {color:#ee4d2d;font-weight:bold;}
+
+button {
+  background:#ee4d2d;color:white;border:none;
+  padding:8px;width:100%;margin-top:5px;border-radius:5px;
+  cursor:pointer;
+}
+
+.cart {
+  position:fixed;right:0;top:0;width:300px;height:100%;
+  background:white;padding:10px;border-left:2px solid #ddd;
+  overflow:auto;
+}
+
+.total {
+  font-weight:bold;margin-top:10px;
+}
+
+.whatsapp {
+  background:green;margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>🛒 MarketKu</h2>
+  <input class="search" placeholder="Cari produk...">
+</div>
+
+<div class="container">
+  <div class="products" id="products"></div>
+</div>
+
+<div class="cart">
+  <h3>Keranjang</h3>
+  <ul id="cart"></ul>
+  <div class="total" id="total">Total: Rp 0</div>
+  <button onclick="checkout()">Checkout</button>
+  <button class="whatsapp" onclick="orderWA()">Order via WhatsApp</button>
+</div>
+
+<script>
+const products = [
+  {id:1,name:"Sepatu Sneakers",price:250000,img:"https://via.placeholder.com/200"},
+  {id:2,name:"Kaos Pria",price:80000,img:"https://via.placeholder.com/200"},
+  {id:3,name:"Tas Wanita",price:150000,img:"https://via.placeholder.com/200"},
+  {id:4,name:"Jam Tangan",price:300000,img:"https://via.placeholder.com/200"},
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function renderProducts(){
+  const el = document.getElementById("products");
+  el.innerHTML="";
+  products.forEach(p=>{
+    el.innerHTML += `
+      <div class="card">
+        <img src="${p.img}">
+        <h4>${p.name}</h4>
+        <p class="price">Rp ${p.price}</p>
+        <button onclick="addToCart(${p.id})">Tambah</button>
+      </div>
+    `;
+  });
+}
+
+function addToCart(id){
+  const item = cart.find(i=>i.id===id);
+  if(item){ item.qty++; }
+  else{
+    const product = products.find(p=>p.id===id);
+    cart.push({...product,qty:1});
+  }
+  saveCart();
+}
+
+function renderCart(){
+  const el = document.getElementById("cart");
+  const totalEl = document.getElementById("total");
+  el.innerHTML="";
+  let total=0;
+
+  cart.forEach(item=>{
+    total += item.price * item.qty;
+    el.innerHTML += `
+      <li>
+        ${item.name} x${item.qty} <br>
+        Rp ${item.price * item.qty}
+      </li>
+    `;
+  });
+
+  totalEl.innerText = "Total: Rp " + total;
+}
+
+function saveCart(){
+  localStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+function checkout(){
+  if(cart.length===0){
+    alert("Keranjang kosong!");
+    return;
+  }
+  alert("Checkout berhasil (demo)");
+  cart=[];
+  saveCart();
+}
+
+function orderWA(){
+  if(cart.length===0){
+    alert("Keranjang kosong!");
+    return;
+  }
+
+  let text="Halo, saya mau order:%0A";
+  cart.forEach(item=>{
+    text += `${item.name} x${item.qty}%0A`;
+  });
+
+  window.open(`https://wa.me/6282281774016?text=${text}`);
+}
+
+renderProducts();
+renderCart();
+</script>
+
+</body>
+</html>
